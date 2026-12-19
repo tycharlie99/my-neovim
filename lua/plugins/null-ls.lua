@@ -1,42 +1,19 @@
 return {
   {
     "nvimtools/none-ls.nvim",
+    lazy = true, -- Loaded by mason-null-ls on the first file.
     branch = "main",
     dependencies = {
-      "williamboman/mason.nvim",
-      -- null-ls.nvim is achieved.
-      -- "jose-elias-alvarez/null-ls.nvim",
-      "jay-babu/mason-null-ls.nvim",
       "nvim-lua/plenary.nvim",
+      "mason-org/mason.nvim",
     },
-    config = function()
-      require("mason-null-ls").setup({
-        ensure_installed = {
-          -- linters
-          -- formatters
-          "clang_format",
-        },
-        automatic_installation = true,
-      })
-
-      local null_ls = require("null-ls")
-      null_ls.setup({
+    main = "null-ls",
+    opts = function()
+      return {
         sources = {
-          null_ls.builtins.formatting.clang_format.with({
-            extra_args = {
-              "--style=Google",
-              "--length=120",
-            },
-          }),
+          require("null-ls").builtins.formatting.stylua,
         },
-      })
-
-      vim.api.nvim_set_keymap(
-        "n",
-        "<leader>df",
-        "<cmd>lua vim.lsp.buf.format()<CR>",
-        {desc = "Format code", silent = true, nowait = true }
-      )
+      }
     end,
-  }
+  },
 }

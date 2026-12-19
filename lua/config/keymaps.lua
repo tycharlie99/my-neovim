@@ -1,6 +1,3 @@
--- set the leader key to space
-vim.g.mapleader = " "
-
 local function opts(desc)
   return {
     desc = desc,
@@ -41,101 +38,14 @@ vim.keymap.set("i", "<C-d>", "<Bs>", opts("Backspace"))
 vim.keymap.set("n", "<leader>/", "gcc", { desc = "Toggle the comment", remap = true})
 vim.keymap.set("v", "<leader>/", "gc", { desc = "Toggle the comment", remap = true})
 
-local resize_shift = 5
-local resize_timeout = 500
-local resize_timer = nil
-
-local function reset_resize_timer(key)
-  if resize_timer then
-    resize_timer:stop()
-  end
-
-  resize_timer = vim.defer_fn(function()
-    vim.api.nvim_del_keymap("n", key)
-  end, resize_timeout)
-end
-
-local function has_win_below_or_above()
-  local cur_win = vim.api.nvim_get_current_win()
-  local cur_row = vim.api.nvim_win_get_position(cur_win)[1]
-  for _, win in ipairs(vim.api.nvim_list_wins()) do
-    local row = vim.api.nvim_win_get_position(win)[1]
-    if row ~= cur_row then
-      return true
-    end
-  end
-  return false
-end
-
-local function resize_win(key)
-
-  reset_resize_timer(key)
-
-  if key == "l" then
-    vim.cmd("vertical resize +" .. resize_shift)
-  elseif key == "h" then
-    vim.cmd("vertical resize -" .. resize_shift)
-  elseif key == "j" and has_win_below_or_above() then
-    vim.cmd("resize -" .. resize_shift)
-  elseif key == "k" and has_win_below_or_above() then
-    vim.cmd("resize +" .. resize_shift)
-  end
-end
-
-local function continue_resize_win(key, desc)
+-- window
+local window = require("utils.window")
+for key, desc in pairs(window.resize_keys) do
   vim.keymap.set("n", "<C-w>" .. key, function()
-    resize_win(key)
-    vim.keymap.set("n", key, function()
-      resize_win(key)
-    end, { noremap = true, silent = true })
+    window.resize(key)
   end, opts(desc))
-end
-
-local resize_opts = {
-  h = { "Decrease window width" },
-  j = { "Decrease window height" },
-  k = { "Increase window height" },
-  l = { "Increase window width" },
-}
-
-for key, _ in pairs(resize_opts) do
-  continue_resize_win(key, resize_opts[key][1])
 end
 
 vim.keymap.set("n", "<C-w>\\", ":vsplit<CR>", opts("Split window vertical"))
 vim.keymap.set("n", "<C-w>-", ":split<CR>", opts("Split window horizontal"))
-
-vim.keymap.set("n", "<C-w>d", function()
-  local wins = vim.api.nvim_list_wins()
-
-  -- find the first floating window
-  for _, win in ipairs(wins) do
-    local conf = vim.api.nvim_win_get_config(win)
-    -- relative is not empty means it's a floating window
-    if conf.relative ~= "" then
-      vim.api.nvim_set_current_win(win)
-      return
-    end
-  end
-
-  vim.notify("No floating window found", vim.log.levels.WARN)
-end, opts("Move to Floating Window"))
-
-local is_maximized = false
-local win_restore = {}
-
-vim.keymap.set("n", "<C-w>m", function()
-  if not is_maximized then
-    win_restore = {
-      height = vim.api.nvim_win_get_height(0),
-      width = vim.api.nvim_win_get_width(0),
-    }
-    vim.cmd("wincmd _")
-    vim.cmd("wincmd |")
-    is_maximized = true
-  else
-    vim.api.nvim_win_set_height(0, win_restore.height)
-    vim.api.nvim_win_set_width(0, win_restore.width)
-    is_maximized = false
-  end
-end, opts("Toggle Maximize Window"))
+vim.keymap.set("n", "<C-w>m", window.toggle_maximize, opts("Toggle Maximize Window"))

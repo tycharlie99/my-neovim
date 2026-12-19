@@ -5,38 +5,42 @@ return {
     event = "VeryLazy",
     opts = {
       triggers = {
-        -- { "<auto>", mode = "nxso" },
         { "<leader>" },
         { "<C-w>" },
         { "g" },
         { "z" },
       },
       icons = {
-        mappings = false, -- shows the icon for each mappings
+        mappings = false,
       },
       plugins = {
-        registers = false, -- shows your registers on " in NORMAL or <C-r> in INSERT mode
-        -- the presets plugin, adds help for a bunch of default keybindings in Neovim
-        -- No actual key bindings are created
+        registers = false,
         spelling = {
-          enabled = false, -- enabling this will show WhichKey when pressing z= to select spelling suggestions
+          enabled = false,
         },
         presets = {
-          operators = false, -- adds help for operators like d, y, ...
-          motions = false, -- adds help for motions
-          text_objects = false, -- help for text objects triggered after entering an operator
-          windows = true, -- default bindings on <c-w>
-          nav = false, -- misc bindings to work with windows
-          z = false, -- bindings for folds, spelling and others prefixed with z
-          g = false, -- bindings for prefixed with g
+          operators = false,
+          motions = false,
+          text_objects = false,
+          nav = false,
+          z = false,
+          g = false,
         },
       },
       spec = {
         { "<leader>f", group = "Telescope" },
         { "<leader>b", group = "Buffer" },
-        { "<leader>d", group = "Lsp" },
-        { "<leader>n", group = "Formatter" },
-        { "<leader>p", group = "Perforce" },
+        { "<leader>d", group = "LSP" },
+
+        -- Labels for Neovim's built-in LSP mappings.
+        { "gr", group = "LSP" },
+        { "grr", desc = "Find references" },
+        { "gri", desc = "Go to implementation" },
+        { "grt", desc = "Go to type definition" },
+        { "grn", desc = "Rename symbol" },
+        { "gra", desc = "Code action" },
+        { "grx", desc = "Run code lens" },
+        { "gO", desc = "List document symbols" },
 
         { "za", desc = "Toggle fold under the cursor" },
         { "zo", desc = "Open fold under the cursor" },

@@ -1,87 +1,97 @@
 # My Neovim
 
-The configuration of my neovim.
+Personal Neovim configuration with lazy.nvim, native LSP navigation, Tree-sitter highlighting and folding, Telescope search, and tmux navigation.
 
-## Pre-request
+## Quick start
 
-- Neovim v0.11+
-- [BurntSushi/ripgrep](https://github.com/BurntSushi/ripgrep) for `live_grep` in [telescope.nvim](https://github.com/nvim-telescope/telescope.nvim)
-- [mason.nvim](https://github.com/mason-org/mason.nvim) needs some language packages. Please use `:checkhealth mason` to get a full list.
+1. Install Neovim 0.12+, Git, `curl`, `tar`, a C compiler, CMake, and [ripgrep](https://github.com/BurntSushi/ripgrep). Install the [Tree-sitter CLI](https://github.com/tree-sitter/tree-sitter) 0.26.1+ through your system package manager.
+2. Place this repository in your Neovim config directory, usually `~/.config/nvim`. Run `:echo stdpath('config')` to check the path.
+3. Start `nvim`. [lazy.nvim](https://lazy.folke.io/) installs plugins, Mason installs the configured language servers and StyLua, and nvim-treesitter installs missing parsers asynchronously. Reopen the file if highlighting was unavailable during installation.
+4. Check `:Lazy`, `:Mason`, and `:TSLog` for installation status. Run `:checkhealth mason` if a server needs additional tools.
 
-### Windows
+On Windows, run Neovim in WSL. [win32yank](https://github.com/equalsraf/win32yank) can bridge the Windows clipboard. Over SSH, use a terminal with OSC 52 support to copy out and the terminal's paste shortcut to paste in.
 
-Run in wsl. For yank to clipboard need [win32yank](https://github.com/equalsraf/win32yank)
+## Keymaps
 
-## Keymap and Shortcut
+**Leader is Space.** Press keys in sequence unless joined by a hyphen. For example, `Ctrl-w d` means press Ctrl and W together, release them, then press D without Shift. Pause after `Space`, `g`, `Ctrl-w`, or `z` for which-key hints. Keys below use Normal mode unless noted.
 
-The keymap and shortcut have the hint by [which-key.nvim](https://github.com/folke/which-key.nvim). The following is the most commonly used.
+### Native LSP and navigation
 
-- `<leader>`: whitespace key
+These are Neovim defaults. LSP actions depend on the attached server. Use `:checkhealth vim.lsp` to inspect clients and `:help lsp-defaults` for the full list.
 
-### Copilot Chat
+| Keys | Action |
+| --- | --- |
+| `Ctrl-]` | Jump to the definition using the LSP tag function when available. |
+| `Ctrl-t` | Return from a tag jump. |
+| `Ctrl-w ]` / `Ctrl-w }` | Open the definition in a split / preview window. |
+| `Ctrl-o` / `Ctrl-i` | Move backward / forward in the jump list. |
+| `gd` / `gD` | Search for a declaration in the current function / from the start of the file. Both use Vim's text search. |
+| `grr` | Find references. |
+| `gri` / `grt` | Go to the implementation / type definition. |
+| `grn` | Rename a symbol. |
+| `gra` | Show code actions in Normal or Visual mode. |
+| `grx` / `gO` | Run a code lens / list document symbols. |
+| `K` | Show hover documentation. Press again to focus the popup. |
+| `Ctrl-s` | Show signature help in Insert mode. |
+| `[d` / `]d` | Jump to the previous / next diagnostic. |
+| `Ctrl-w d` | Show diagnostics for the current line. Press the sequence again to focus the popup. |
+| `Ctrl-w p` / `Ctrl-w c` | Return to the previous window / close the focused window. |
 
-- `<leader>c`: Open the copilot chat
-- In copilot-chat window
-    - Normal mode: `<CR>` for enter
-    - Insert mode: `<C-\>` for enter
+For a declaration in another file, such as a C++ header, run `:lua vim.lsp.buf.declaration()`. The optional `gD` override in [lsp.lua](lua/plugins/lsp.lua) is disabled.
 
-### Comment
+### Formatting
 
-- `<leader>/`: Toggle comment
+**`Space df` is the only custom LSP mapping.** It requests whole-document formatting. Lua uses StyLua through none-ls when available and falls back to `lua_ls` during installation. C and C++ use clangd, which reads the project's `.clang-format` when available.
 
-> The comment key works in normal mode and visual mode.
+Native `gq` formats a range using `formatexpr`. Use `gqq` for one line, `gqap` for a paragraph, Visual mode followed by `gq` for a selection, or `gggqG` for all lines. Without LSP range formatting, `gq` may reflow text. Prefer `Space df` for source files.
 
-### Language Config Server
+### Editing and folding
 
-- `gd`: Go to definition
-- `gD`: Go to declaration
-- `<leader>dr`: Rename
-- `<leader>dc`: Code action
-- `<leader>dd`: Show diagnostic
-- `<leader>df`: Format document
+| Keys | Action | Source |
+| --- | --- | --- |
+| `gcc` / Visual `gc` | Toggle comments on the current line / selected lines. | Native |
+| `Space /` | Toggle comments in Normal or Visual mode. | Custom |
+| `Space h` | Clear search highlighting. | Custom |
+| `Alt-j` / `Alt-k` | Move the current line down / up. | Custom |
+| `gi` | Resume Insert mode at the last insertion position. | Native |
+| `za` | Toggle the fold under the cursor. | Native |
+| `zo` / `zc` | Open / close a fold. | Native |
+| `zO` / `zC` | Open / close folds recursively at the cursor. | Native |
+| `zM` | Toggle between closing and opening all folds. | Custom |
 
-### Window
+In Insert mode, `Ctrl-h/j/k/l` move the cursor and `Ctrl-d` acts as Backspace. In the completion menu, `Ctrl-j` and `Ctrl-k` select the next and previous items. `Tab` confirms an explicitly selected item.
 
-- `<C-w>\`: Split window vertical
-- `<C-w>-`: Split window horizontal
-- `<C-w>q`: Close window
-- `<C-w>h`: Decrease window width
-- `<C-w>l`: Increase window width
-- `<C-w>j`: Decrease window height
-- `<C-w>k`: Increase window height
-- `<C-w>T`: Move window to new tab
-- `<C-w>m`: Toggle window maximize
-- `<C-w>=`: Balance window size
-- `<C-w>d`: Navagate to the floating window
+### Windows and tmux
 
-### Buffer
+| Keys | Action | Source |
+| --- | --- | --- |
+| `Ctrl-h/j/k/l` | Move left, down, up, or right across splits and configured tmux panes. | vim-tmux-navigator |
+| `Ctrl-\` | Return to the previous pane or split. | vim-tmux-navigator |
+| `Ctrl-w \` / `Ctrl-w -` | Split vertically / horizontally. | Custom |
+| `Ctrl-w h` / `Ctrl-w l` | Decrease / increase width by 5 columns. | Custom |
+| `Ctrl-w j` / `Ctrl-w k` | Decrease / increase height by 5 rows. | Custom |
+| `Ctrl-w m` | Maximize the current split or restore the saved layout for this tab. | Custom |
+| `Ctrl-w =` / `Ctrl-w T` | Balance splits / move the window to a new tab. | Native |
+| `Ctrl-w q` | Quit the current window. | Native |
 
-- `<leader>bj`: Previous tab
-- `<leader>bk`: Next tab
-- `<leader>bb`: New tab
-- `<leader>bc`: Close tab
+After a resize, keep pressing `h`, `j`, `k`, or `l` to adjust other directions. Normal movement returns after 500 ms of inactivity or when you leave the buffer. Changing the split layout invalidates the saved maximize layout.
 
-### Nvim Tree
+### Buffers, files, and search
 
-- `<leader>e`: Toggle the nvim tree
-- `C`: Change the root folder
-- `v`: Open in vertical split
-- `h`: Open in horizontal split
+| Custom keys | Action |
+| --- | --- |
+| `Space bj` / `Space bk` | Switch to the previous / next buffer. |
+| `Space bc` | Delete the current buffer. |
+| `Space e` | Toggle nvim-tree. Inside the tree, `C` changes the root and `v` / `h` open vertical / horizontal splits. |
+| `Space ff` / `Space fg` | Find files / search file contents with ripgrep. |
+| `Space fb` / `Space fd` | Search open buffers / diagnostics in the current buffer. |
 
-### Telescope
+## Maintenance
 
-- `<leader>ff`: Find files
-- `<leader>fg`: Find live frep (text)
-- `<leader>fb`: Find buffers
-
-### Folding
-
-- `za`: Toggle the fold under the cursor
-- `zo`: Open the fold under the cursor
-- `zO`: Open the all folds under the cursor
-- `zc`: Close the fold under the cursor
-- `zC`: Close the all folds under the cursor
-- `zM`: Toggle all folds
+- [Mason](lua/plugins/mason.lua) automatically installs the listed language servers (including `gopls`) and formatters. Register additional external formatters in [null-ls.lua](lua/plugins/null-ls.lua).
+- [Tree-sitter](lua/plugins/treesitter.lua) uses the `main` branch. Run `:TSInstall <language>` for another parser or `:TSUpdate` to update parsers. Use `:Inspect` to check highlighting and `:InspectTree` to see the syntax tree.
+- [Telescope](lua/plugins/picker.lua) builds FZF Native with CMake. If `libfzf.so` is missing, run `:Lazy build telescope-fzf-native.nvim` and restart Neovim.
+- To trace a mapping, run `:verbose nmap grn` or `:verbose nmap <Space>df`. For native commands without a mapping, use `:help gd` or `:help CTRL-]`.
 
 ## License
 

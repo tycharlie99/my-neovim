@@ -1,0 +1,27 @@
+vim.opt.clipboard:append("unnamedplus")
+
+if not vim.env.SSH_TTY then
+  return
+end
+
+local osc52 = require("vim.ui.clipboard.osc52")
+
+-- Over SSH, use the unnamed register for paste and the terminal for local clipboard input.
+local function paste()
+  return {
+    vim.fn.split(vim.fn.getreg(""), "\n"),
+    vim.fn.getregtype(""),
+  }
+end
+
+vim.g.clipboard = {
+  name = "OSC 52",
+  copy = {
+    ["+"] = osc52.copy("+"),
+    ["*"] = osc52.copy("*"),
+  },
+  paste = {
+    ["+"] = paste,
+    ["*"] = paste,
+  },
+}
