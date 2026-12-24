@@ -49,7 +49,6 @@ return {
           "clangd",
           "--background-index",
           "--clang-tidy",
-          "--cross-file-rename",
         },
       })
     end,

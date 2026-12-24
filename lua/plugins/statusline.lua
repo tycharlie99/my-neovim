@@ -7,7 +7,7 @@ return {
     },
     opts = {
       options = {
-        globalstatus = false,
+        globalstatus = true,
       },
       sections = {
         lualine_c = {

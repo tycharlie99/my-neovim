@@ -50,16 +50,16 @@ Native `gq` formats a range using `formatexpr`. Use `gqq` for one line, `gqap` f
 | Keys | Action | Source |
 | --- | --- | --- |
 | `gcc` / Visual `gc` | Toggle comments on the current line / selected lines. | Native |
-| `Space /` | Toggle comments in Normal or Visual mode. | Custom |
 | `Space h` | Clear search highlighting. | Custom |
 | `Alt-j` / `Alt-k` | Move the current line down / up. | Custom |
 | `gi` | Resume Insert mode at the last insertion position. | Native |
-| `za` | Toggle the fold under the cursor. | Native |
+| `za` / `zA` | Toggle a fold / toggle folds recursively under the cursor. | Native |
 | `zo` / `zc` | Open / close a fold. | Native |
 | `zO` / `zC` | Open / close folds recursively at the cursor. | Native |
-| `zM` | Toggle between closing and opening all folds. | Custom |
+| `zm` / `zr` | Fold / unfold one more level. | Native |
+| `zM` / `zR` | Close / open all folds. | Native |
 
-In Insert mode, `Ctrl-h/j/k/l` move the cursor and `Ctrl-d` acts as Backspace. In the completion menu, `Ctrl-j` and `Ctrl-k` select the next and previous items. `Tab` confirms an explicitly selected item.
+In Insert mode, `Ctrl-h/j/k/l` move the cursor and `Ctrl-d` decreases indentation by one level. In the nvim-cmp menu, `Ctrl-n` and `Ctrl-p` select the next and previous items. `Ctrl-y` confirms the selected item and `Ctrl-e` cancels completion.
 
 ### Windows and tmux
 
@@ -67,22 +67,27 @@ In Insert mode, `Ctrl-h/j/k/l` move the cursor and `Ctrl-d` acts as Backspace. I
 | --- | --- | --- |
 | `Ctrl-h/j/k/l` | Move left, down, up, or right across splits and configured tmux panes. | vim-tmux-navigator |
 | `Ctrl-\` | Return to the previous pane or split. | vim-tmux-navigator |
-| `Ctrl-w \` / `Ctrl-w -` | Split vertically / horizontally. | Custom |
-| `Ctrl-w h` / `Ctrl-w l` | Decrease / increase width by 5 columns. | Custom |
-| `Ctrl-w j` / `Ctrl-w k` | Decrease / increase height by 5 rows. | Custom |
+| `Ctrl-w v` / `Ctrl-w s` | Split vertically / horizontally. | Native |
+| `Ctrl-w h/j/k/l` | Move to the window on the left, below, above, or right. | Native |
+| `Ctrl-w <` / `Ctrl-w >` | Decrease / increase width by 5 columns. | Custom |
+| `Ctrl-w -` / `Ctrl-w +` | Decrease / increase height by 5 rows when a window is above or below. | Custom |
 | `Ctrl-w m` | Maximize the current split or restore the saved layout for this tab. | Custom |
 | `Ctrl-w =` / `Ctrl-w T` | Balance splits / move the window to a new tab. | Native |
+| `gt` / `gT` | Switch to the next / previous tab. | Native |
 | `Ctrl-w q` | Quit the current window. | Native |
 
-After a resize, keep pressing `h`, `j`, `k`, or `l` to adjust other directions. Normal movement returns after 500 ms of inactivity or when you leave the buffer. Changing the split layout invalidates the saved maximize layout.
+Use a count to override the default step, e.g. `10 Ctrl-w >` adds 10 columns. Continue with `<`, `>`, `-`, or `+` without repeating `Ctrl-w`. These keys return to their usual behavior after 500 ms of inactivity or when you leave the buffer. Changing the split layout invalidates the saved maximize layout.
 
 ### Buffers, files, and search
 
-| Custom keys | Action |
+| Keys | Action |
 | --- | --- |
-| `Space bj` / `Space bk` | Switch to the previous / next buffer. |
-| `Space bc` | Delete the current buffer. |
-| `Space e` | Toggle nvim-tree. Inside the tree, `C` changes the root and `v` / `h` open vertical / horizontal splits. |
+| `[b` / `]b` | Switch to the previous / next buffer. |
+| `:bd` | Delete the current buffer. |
+| `Space e` | Toggle nvim-tree. |
+| `Ctrl-]` | In nvim-tree, change the root to the selected node. |
+| `Ctrl-v` / `Ctrl-x` | In nvim-tree, open the file in a vertical / horizontal split. |
+| `C` | In nvim-tree, toggle hiding files with no Git changes. |
 | `Space ff` / `Space fg` | Find files / search file contents with ripgrep. |
 | `Space fb` / `Space fd` | Search open buffers / diagnostics in the current buffer. |
 

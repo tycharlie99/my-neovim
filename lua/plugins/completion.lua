@@ -12,11 +12,7 @@ return {
       local cmp = require("cmp")
 
       cmp.setup({
-        mapping = cmp.mapping.preset.insert({
-          ["<C-k>"] = cmp.mapping.select_prev_item(),
-          ["<C-j>"] = cmp.mapping.select_next_item(),
-          ["<tab>"] = cmp.mapping.confirm({ select = false }),
-        }),
+        mapping = cmp.mapping.preset.insert(),
         sources = cmp.config.sources({
           { name = "nvim_lsp" },
           { name = "buffer" },

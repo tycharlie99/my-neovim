@@ -9,22 +9,19 @@ local function has_vertical_neighbor()
 end
 
 local function resize_win(key)
-  if key == "l" then
-    vim.cmd("vertical resize +" .. resize_shift)
-  elseif key == "h" then
-    vim.cmd("vertical resize -" .. resize_shift)
-  elseif key == "j" and has_vertical_neighbor() then
-    vim.cmd("resize -" .. resize_shift)
-  elseif key == "k" and has_vertical_neighbor() then
-    vim.cmd("resize +" .. resize_shift)
+  local amount = vim.v.count > 0 and vim.v.count or resize_shift
+  -- Without a split above or below, a height change can resize the command line.
+  if (key == "-" or key == "+") and not has_vertical_neighbor() then
+    return
   end
+  vim.cmd(amount .. "wincmd " .. key)
 end
 
 M.resize_keys = {
-  h = "Decrease window width",
-  j = "Decrease window height",
-  k = "Increase window height",
-  l = "Increase window width",
+  ["<"] = "Decrease window width",
+  [">"] = "Increase window width",
+  ["-"] = "Decrease window height",
+  ["+"] = "Increase window height",
 }
 
 local resize_sessions = {}

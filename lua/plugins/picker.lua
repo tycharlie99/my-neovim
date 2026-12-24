@@ -12,15 +12,6 @@ return {
     config = function()
       local telescope = require("telescope")
       telescope.setup({
-        defaults = {
-          file_ignore_patterns = {
-            "node_modules",
-            "%.git/",
-            ".DS_Store",
-            ".cache",
-            ".venv",
-          },
-        },
         extensions = {
           ["ui-select"] = require("telescope.themes").get_dropdown({}),
         },
